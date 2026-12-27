@@ -1,0 +1,8 @@
+*.jsonl
+*.json
+lora_*/
+compare.xlsx
+changes_*.csv
+audit_report.csv
+__pycache__/
+.env

@@ -1,0 +1,9 @@
+transformers
+peft
+bitsandbytes
+accelerate
+datasets
+huggingface_hub
+datasketch
+openpyxl
+pandas

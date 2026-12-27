@@ -1,0 +1,38 @@
+﻿name,repo,,config,want,targets,note
+aihub_conversation,https://huggingface.co/datasets/mkd-chanwoo/aihub_conversation/discussions,,,1000,Com2,1순위. AI Hub 약관: HF 미러 말고 AI Hub에서 직접 신청
+kullm-v2,https://huggingface.co/datasets/nlpai-lab/kullm-v2?utm_source=chatgpt.com,,,1000,지시 이행,1순위
+korean_safe_conversation,https://huggingface.co/datasets/jojo0217/korean_safe_conversation?utm_source=chatgpt.com,,,1000,Com2,1순위
+DistilQwen_100k_korean,https://huggingface.co/datasets/lcw99/DistilQwen_100k_korean?utm_source=chatgpt.com,,,1000,일반 QA,1순위. 생성 데이터
+YiSang-STEM_Code-Unfiltered,https://huggingface.co/datasets/KOREAson/YiSang-STEM_Code-Unfiltered?utm_source=chatgpt.com,,,1000,HLE/추론,"1순위. 생성 데이터, 풀이가 길어 max-len 주의"
+OpenMathReasoning-mini-ko,https://huggingface.co/datasets/neuralfoundry-coder/OpenMathReasoning-mini-ko?utm_source=chatgpt.com,,,1000,HLE/추론,1순위. 생성 데이터
+Ko-StrategyQA,https://huggingface.co/datasets/NomaDamas/Ko-StrategyQA?duplicate=true&utm_source=chatgpt.com,,,1000,MuSR,1순위
+kor_qasc,https://huggingface.co/datasets/KETI-NLP/kor_qasc?utm_source=chatgpt.com,,,1000,MuSR/지식,1순위
+rosetta-ko-instruction-following-synth-sft,https://huggingface.co/datasets/PoSTMEDIA/rosetta-ko-instruction-following-synth-sft?utm_source=chatgpt.com,,,1000,Ko-IFEval,1순위. 생성 데이터
+keural-rag-chatml-ko,https://huggingface.co/datasets/mkd-chanwoo/keural-rag-chatml-ko/blob/main/README.md?utm_source=chatgpt.com,,,1000,지식 QA,1순위
+ko-openchat-0406,https://huggingface.co/datasets/heegyu/ko-openchat-0406?utm_source=chatgpt.com,,,500,일반,2순위. 출처별 라이선스 확인
+kollm-converations,https://huggingface.co/datasets/davidkim205/kollm-converations?utm_source=chatgpt.com,,,500,일반,2순위. 다른 데이터와 중복 가능
+Perdix-SFT-Data,https://huggingface.co/datasets/prismdata/Perdix-SFT-Data?utm_source=chatgpt.com,,,500,일반,2순위. 혼합 라이선스
+keural-SFT-chatml-ko-v1,https://huggingface.co/mkd-hossain/Keural-Nova-v1.0,,,500,일반,2순위
+YiSang-HighQuality-chatml-v1,https://huggingface.co/datasets/mkd-jueon/YiSang-HighQuality-chatml-v1?utm_source=chatgpt.com,,,500,일반,2순위. 생성 데이터
+CERPT Korean Stage 1,https://huggingface.co/datasets/qweqwqw113/cerpt-korean-stage1-dataset?utm_source=chatgpt.com,,,500,MuSR,2순위. 원천별 라이선스
+gsm8k-ko-reasoning,https://huggingface.co/datasets/lcw99/gsm8k-ko-reasoning?duplicate=true&utm_source=chatgpt.com,,,500,HLE/추론,2순위. 라이선스 추가 확인
+korean-instruction-mix,https://huggingface.co/datasets/devngho/korean-instruction-mix?utm_source=chatgpt.com,,,500,지시 이행,2순위. 접근 조건 있음
+huibeom_korean-if-verifiable-v1,https://huggingface.co/datasets/ENERZAiKR/huibeom_korean-if-verifiable-v1?utm_source=chatgpt.com,,,500,Ko-IFEval,2순위. 접근 조건 있음
+keural-rag-ko,https://huggingface.co/datasets/mkd-chanwoo/keural-rag-ko?utm_source=chatgpt.com,,,500,지식 QA,2순위. keural-rag-chatml-ko와 중복 가능
+open-korean-instructions,https://huggingface.co/datasets/heegyu/open-korean-instructions?utm_source=chatgpt.com,,,500,지시 이행,2순위. 하위 데이터별 라이선스
+sft_dataset_v2,https://huggingface.co/datasets/Hikaf143/sft_dataset_v2?utm_source=chatgpt.com,,,500,일반,2순위. 혼합 라이선스
+rosetta-ko-instruction-following-synth-sft-think,https://huggingface.co/datasets/PoSTMEDIA/rosetta-ko-instruction-following-synth-sft-think?utm_source=chatgpt.com,,,500,Ko-IFEval,2순위. 생성 데이터
+KorQuAD 1.0,https://huggingface.co/datasets/LGCNS/KorQuAD_1.0?utm_source=chatgpt.com,,,500,독해,3순위. CC BY-ND
+KorQuAD 2.0,https://huggingface.co/datasets/LGCNS/KorQuAD_2.0?utm_source=chatgpt.com,,,500,독해,3순위. CC BY-ND
+kq2-aihub-256w-128s,https://huggingface.co/datasets/neoALI/kq2-aihub-256w-128s?utm_source=chatgpt.com,,,500,검색/QA,3순위
+qg_koquad,https://huggingface.co/datasets/lmqg/qg_koquad?utm_source=chatgpt.com,,,500,질문 생성,3순위
+AIHub Summarization Collection,https://huggingface.co/collections/nayohan/summarization-aihub?utm_source=chatgpt.com,,,500,요약,3순위. AI Hub 약관
+aihub-ko-dialogue-2,https://huggingface.co/datasets/lwef/aihub-ko-dialogue-2?utm_source=chatgpt.com,,,500,대화 요약,3순위. AI Hub 약관
+aihub_dialog_summarization,https://huggingface.co/datasets/KETI-NLP/aihub_dialog_summarization/blob/main/aihub_dialog_summarization.py?utm_source=chatgpt.com,,,500,대화 요약,3순위. AI Hub 약관
+aihub_book_summarization,https://huggingface.co/datasets/KETI-NLP/aihub_dialog_summarization/blob/main/aihub_dialog_summarization.py?utm_source=chatgpt.com,,,500,요약,3순위. AI Hub 약관
+korean-writing-style-instruct,https://huggingface.co/datasets/coastral/korean-writing-style-instruct?utm_source=chatgpt.com,,,500,문체,3순위
+korean_chat_friendly,https://huggingface.co/datasets/JaeJiMin/korean_chat_friendly?utm_source=chatgpt.com,,,500,대화,3순위
+s1k_Korean,https://huggingface.co/datasets/KETI-NLP/kor_qasc?utm_source=chatgpt.com,,,500,추론,3순위
+korean-qa-dataset,https://huggingface.co/datasets/IkJun1/korean-qa-dataset?utm_source=chatgpt.com,,,500,일반 QA,3순위
+korean_rlhf_dataset,https://huggingface.co/datasets/jojo0217/korean_rlhf_dataset?utm_source=chatgpt.com,,,500,Com2,3순위
+ko-lima-vicuna,https://huggingface.co/datasets/changpt/ko-lima-vicuna,,,1000,지시 이행,실험1용 소규모 데이터

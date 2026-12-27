@@ -1,5 +1,5 @@
 ﻿name,repo,,config,want,targets,note
-aihub_conversation,https://huggingface.co/datasets/mkd-chanwoo/aihub_conversation/discussions,,,1000,Com2,1순위. AI Hub 약관: HF 미러 말고 AI Hub에서 직접 신청
+aihub_conversation,https://huggingface.co/datasets/mkd-chanwoo/aihub_conversation,,,1000,Com2,1순위. AI Hub 약관: HF 미러 말고 AI Hub에서 직접 신청
 kullm-v2,https://huggingface.co/datasets/nlpai-lab/kullm-v2?utm_source=chatgpt.com,,,1000,지시 이행,1순위
 korean_safe_conversation,https://huggingface.co/datasets/jojo0217/korean_safe_conversation?utm_source=chatgpt.com,,,1000,Com2,1순위
 DistilQwen_100k_korean,https://huggingface.co/datasets/lcw99/DistilQwen_100k_korean?utm_source=chatgpt.com,,,1000,일반 QA,1순위. 생성 데이터

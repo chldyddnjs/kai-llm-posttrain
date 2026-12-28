@@ -12,7 +12,7 @@ keural-rag-chatml-ko,https://huggingface.co/datasets/mkd-chanwoo/keural-rag-chat
 ko-openchat-0406,https://huggingface.co/datasets/heegyu/ko-openchat-0406?utm_source=chatgpt.com,,,500,일반,2순위. 출처별 라이선스 확인
 kollm-converations,https://huggingface.co/datasets/davidkim205/kollm-converations?utm_source=chatgpt.com,,,500,일반,2순위. 다른 데이터와 중복 가능
 Perdix-SFT-Data,https://huggingface.co/datasets/prismdata/Perdix-SFT-Data?utm_source=chatgpt.com,,,500,일반,2순위. 혼합 라이선스
-keural-SFT-chatml-ko-v1,https://huggingface.co/mkd-hossain/Keural-Nova-v1.0,,,500,일반,2순위
+keural-SFT-chatml-ko-v1,https://huggingface.co/datasets/mkd-chanwoo/keural-conversation-chatml-ko,,,500,일반,2순위
 YiSang-HighQuality-chatml-v1,https://huggingface.co/datasets/mkd-jueon/YiSang-HighQuality-chatml-v1?utm_source=chatgpt.com,,,500,일반,2순위. 생성 데이터
 CERPT Korean Stage 1,https://huggingface.co/datasets/qweqwqw113/cerpt-korean-stage1-dataset?utm_source=chatgpt.com,,,500,MuSR,2순위. 원천별 라이선스
 gsm8k-ko-reasoning,https://huggingface.co/datasets/lcw99/gsm8k-ko-reasoning?duplicate=true&utm_source=chatgpt.com,,,500,HLE/추론,2순위. 라이선스 추가 확인

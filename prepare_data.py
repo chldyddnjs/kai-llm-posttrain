@@ -25,12 +25,54 @@ def norm(t):
     return re.sub(r"[^0-9a-z가-힣]", "", t)
 
 
+CHATML = re.compile(r"<\|im_start\|>user\s*\n(.*?)<\|im_end\|>\s*<\|im_start\|>assistant\s*\n(.*?)(?:<\|im_end\|>|$)", re.S)
+MCQ_HEAD = "다음 객관식 문제의 정답 알파벳 하나만 출력하세요.\n\n"
+LET = "ABCDEFGHIJ"
+INS_KEYS = ("instruction", "question", "prompt", "query", "problem", "input")
+OUT_KEYS = ("output", "response", "answer", "completion", "solution", "generated_solution", "generated_text")
+
+
+def _s(v):
+    if isinstance(v, bool):
+        return "예" if v else "아니오"
+    if isinstance(v, (int, float)):
+        return None if v != v else str(v)
+    return v.strip() if isinstance(v, str) and v.strip() else None
+
+
 def first(row, *keys):
     for k in keys:
-        v = row.get(k)
-        if isinstance(v, str) and v.strip():
-            return k, v.strip()
+        s = _s(row.get(k))
+        if s:
+            return k, s
     return None, None
+
+
+def mcq_pair(row):
+    """question + choices + answerKey 형태를 평가와 같은 '알파벳 하나' 형식으로 변환."""
+    ch = row.get("choices") or row.get("options")
+    key = row.get("answerKey") or row.get("answer_key") or row.get("answer_label")
+    _, q = first(row, "question", "formatted_question")
+    if not q or not key:
+        return None
+    labels = None
+    if isinstance(ch, dict) and ch.get("text"):
+        texts, labels = list(ch["text"]), ch.get("label")
+    elif isinstance(ch, list) and ch and all(isinstance(x, str) for x in ch):
+        texts = ch
+    else:
+        return None
+    if len(texts) > len(LET):
+        return None
+    key = str(key).strip()
+    if labels and key in labels:
+        idx = list(labels).index(key)
+    elif len(key) == 1 and key.upper() in LET[:len(texts)]:
+        idx = LET.index(key.upper())
+    else:
+        return None
+    lines = "\n".join(f"{LET[i]}. {t}" for i, t in enumerate(texts))
+    return f"{MCQ_HEAD}문제: {q}\n{lines}\n\n정답:", LET[idx]
 
 
 def row_to_pair(row):
@@ -45,8 +87,20 @@ def row_to_pair(row):
         bot = next((text(m) for m in conv[ui + 1:] if role(m) in ("gpt", "assistant", "bot")), None)
         user = text(conv[ui])
         return (str(user).strip(), str(bot).strip()) if user and bot else None
-    k, ins = first(row, "instruction", "question", "prompt", "query")
-    _, out = first(row, "output", "response", "answer", "completion")
+    t = row.get("text")
+    if isinstance(t, str) and "<|im_start|>" in t:
+        m = CHATML.search(t)
+        return (m.group(1).strip(), m.group(2).strip()) if m and m.group(1).strip() and m.group(2).strip() else None
+    p = mcq_pair(row)
+    if p:
+        return p
+    ans, ctx = row.get("answers"), row.get("context")
+    if isinstance(ans, dict) and ans.get("text") and isinstance(ctx, str):     # KorQuAD류 추출형 QA
+        _, q = first(row, "question")
+        if q and isinstance(ans["text"], list) and ans["text"]:
+            return f"다음 글을 읽고 질문에 답하세요.\n\n글: {ctx.strip()}\n\n질문: {q}", str(ans["text"][0]).strip()
+    k, ins = first(row, *INS_KEYS)
+    _, out = first(row, *OUT_KEYS)
     if not ins or not out:
         return None
     if k == "instruction":
@@ -105,7 +159,7 @@ def build(sources, index, seed=42, require_korean=True, max_ins=1500, max_out=20
             if not p:
                 st["unparsed"] += 1; continue
             ins, out = p
-            if len(out) < 2 or len(ins) < 5 or len(ins) > max_ins or len(out) > max_out:
+            if len(out) < 1 or len(ins) < 5 or len(ins) > max_ins or len(out) > max_out:
                 st["too_short_long"] += 1; continue
             if require_korean and hangul_ratio(ins + out) < 0.3:
                 st["not_korean"] += 1; continue

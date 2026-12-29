@@ -69,10 +69,31 @@ def main():
     model.enable_input_require_grads()
     model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
 
-    model.config.use_cache = False
-    model = get_peft_model(model, LoraConfig(
-        r=8, lora_alpha=16, lora_dropout=0.05, task_type="CAUSAL_LM",
-        target_modules=["q_proj", "k_proj", "v_proj", "o_proj"]))
+    import bitsandbytes as bnb_lib
+
+    target_names = ("q_proj", "k_proj", "v_proj", "o_proj")
+    target_modules = [
+        name
+        for name, mod in model.named_modules()
+        if "vision" not in name
+        and "audio" not in name
+        and isinstance(mod, (torch.nn.Linear, bnb_lib.nn.Linear4bit))
+        and any(f".{t}" in name for t in target_names)
+    ]
+    print(f"LoRA 타깃 모듈 {len(target_modules)}개 (예시: {target_modules[:2]})")
+    if not target_modules:
+        sys.exit("LoRA 타깃 모듈을 찾지 못했습니다.")
+
+    model = get_peft_model(
+        model,
+        LoraConfig(
+            r=8,
+            lora_alpha=16,
+            lora_dropout=0.05,
+            task_type="CAUSAL_LM",
+            target_modules=target_modules,
+        ),
+    )
     model.print_trainable_parameters()
 
     def collate(batch):     # 배치 크기 1

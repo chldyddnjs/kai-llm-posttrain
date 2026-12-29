@@ -12,7 +12,7 @@ from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
 from transformers import (AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig,
                           Trainer, TrainingArguments)
 
-MODEL_ID = "google/gemma-4-12B-it"
+MODEL_ID = "google/gemma-4-E4B-it"
 MAX_LEN = 1024      # OOM이면 768 → 512
 OUT = "/content/drive/MyDrive/kai_lora" if os.path.isdir("/content/drive/MyDrive") else "./kai_lora"
 

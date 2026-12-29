@@ -10,6 +10,7 @@
 """
 import argparse, gc, json, os, re, unicodedata
 import pandas as pd
+from tqdm.auto import tqdm
 
 MODELS = {
     "qwen3_5_4b": "Qwen/Qwen3.5-4B",
@@ -20,14 +21,14 @@ MODELS = {
 DATASETS = [
     ("KMMLU-Pro", "LGAI-EXAONE/KMMLU-Pro", None, "mcq"),
     ("CLIcK", "EunsuKim/CLIcK", None, "mcq"),
-    ("KoBALT-700", "snunlp/KoBALT-700", None, "qa"),
+    ("KoBALT-700", "snunlp/KoBALT-700", None, "kobalt"),
     ("Ko-IFEval", "thunder-research-group/SNU_Ko-IFEval", None, "ifeval"),
     ("Ko-MuSR-murder", "thunder-research-group/SNU_Ko-MuSR", "murder_mysteries", "mcq"),
     ("Ko-MuSR-object", "thunder-research-group/SNU_Ko-MuSR", "object_placements", "mcq"),
     ("Ko-MuSR-team", "thunder-research-group/SNU_Ko-MuSR", "team_allocation", "mcq"),
 ]
 LETTERS = "ABCDEFGHIJ"
-MAX_TOKENS = {"mcq": 16, "qa": 64, "ifeval": 1024}
+MAX_TOKENS = {"mcq": 16, "kobalt": 16, "qa": 64, "ifeval": 1024}
 SEED = 42
 DRIVE = "/content/drive/MyDrive"
 OUT_DIR = DRIVE if os.path.isdir(DRIVE) else "."
@@ -100,6 +101,11 @@ def normalize_row(row, kind, base):
         return {**meta, "gold": gold_letter(row, options, base),
                 "prompt": "다음 객관식 문제의 정답 알파벳 하나만 출력하세요.\n\n"
                           f"{ctx}문제: {q}\n{lines}\n\n정답:"}
+    if kind == "kobalt":
+        gold, _ = raw_gold(row)
+        g = str(gold or "").strip().upper()
+        return {**meta, "gold": g[:1] if g[:1] in LETTERS else "",
+                "prompt": f"{ctx}{q}\n\n보기 중 정답 알파벳 하나만 출력하세요. 설명이나 다른 글자는 쓰지 마세요.\n\n정답:"}
     gold, _ = raw_gold(row)
     return {**meta, "gold": str(gold or "").strip(),
             "prompt": f"다음 질문에 설명 없이 정답만 짧게 쓰세요.\n\n{ctx}문제: {q}\n정답:"}
@@ -123,6 +129,8 @@ def load_items(repo, config, kind, limit):
 
 def extract_choice(text):
     t = text.strip().upper()
+    if re.match(r"^[\(\[\*]*[A-J]\s*[,/&]\s*[A-J]\b", t):   # "A, C, D" 같은 복수 나열은 오답
+        return ""
     m = (re.match(r"^[\(\[\*]*([A-J])(?![A-Z])", t)
          or re.search(r"정답\s*[:은는]?\s*[\(\[\*]*([A-J])(?![A-Z])", t))
     return m.group(1) if m else ""
@@ -134,7 +142,7 @@ def norm_text(s):
 
 
 def score(kind, gold, raw):
-    if kind == "mcq":
+    if kind in ("mcq", "kobalt"):
         pred = extract_choice(raw)
         return pred, float(pred == gold)
     if kind == "qa":
@@ -210,8 +218,10 @@ def main():
     p.add_argument("--models", nargs="+", default=list(MODELS), choices=list(MODELS))
     p.add_argument("--limit", type=int, default=150)
     p.add_argument("--adapter")
+    p.add_argument("--tag", default="lora", help="LoRA 실험 이름. 결과 키가 모델+tag 로 저장됨")
     p.add_argument("--schema", action="store_true")
-    a = p.parse_args()
+    p.add_argument("--ifeval", action="store_true", help="채점 없는 Ko-IFEval도 생성")
+    a, _ = p.parse_known_args()   # Colab 셀의 -f 인자는 무시
 
     if a.schema:
         from datasets import load_dataset
@@ -226,6 +236,8 @@ def main():
 
     data = {}
     for name, repo, config, kind in DATASETS:
+        if kind == "ifeval" and not a.ifeval:
+            continue
         try:
             data[name] = (kind, load_items(repo, config, kind, a.limit))
         except Exception as e:
@@ -239,7 +251,7 @@ def main():
 
     for i, alias in enumerate(a.models):
         adapter = a.adapter if i == 0 else None
-        key = f"{alias}+lora" if adapter else alias
+        key = f"{alias}+{a.tag}" if adapter else alias
         res = results.setdefault(key, {})
         # 같은 문항으로 끝낸 과제는 건너뜀. LoRA는 다시 학습했을 수 있어 항상 새로 평가
         todo = [n for n, (_, items) in data.items() if adapter or
@@ -247,7 +259,10 @@ def main():
         if not todo:
             continue
         try:
+            print(f"[LOAD] {key} 모델 로딩 중...", flush=True)
             tok, model = load_model(MODELS[alias], adapter)
+            import torch
+            print(f"[LOAD] 완료, GPU {torch.cuda.memory_allocated()/1e9:.1f}GB", flush=True)
         except Exception as e:
             print(f"[MODEL_ERROR] {key}: {e}")
             continue
@@ -255,7 +270,7 @@ def main():
             kind, items = data[name]
             samples = []
             try:
-                for idx, it in enumerate(items):
+                for idx, it in enumerate(tqdm(items, desc=f"{key}/{name}")):
                     raw = generate(tok, model, it["prompt"], MAX_TOKENS[kind])
                     pred, sc = score(kind, it["gold"], raw)
                     samples.append({"idx": idx, **it, "raw": raw, "pred": pred, "score": sc})

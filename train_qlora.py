@@ -27,16 +27,26 @@ def main():
         text = tok.apply_chat_template(messages, tokenize=False,
                                        add_generation_prompt=gen, enable_thinking=False)
         return tok(text, add_special_tokens=False)["input_ids"]
-
+    
     def encode(ex):
-        user = {"role": "user", "content": ex["instruction"]}
-        prompt = ids([user], True)
-        full = ids([user, {"role": "assistant", "content": ex["output"]}], False)
+        if "messages" in ex and ex["messages"]:
+            msgs = ex["messages"]
+            prompt_msgs = msgs[:-1]
+            full_msgs = msgs
+        else:
+            prompt_msgs = [{"role": "user", "content": ex["instruction"]}]
+            full_msgs = prompt_msgs + [{"role": "assistant", "content": ex["output"]}]
+
+        prompt = ids(prompt_msgs, True)
+        full = ids(full_msgs, False)
         same = full[:len(prompt)] == prompt
         labels = [-100] * len(prompt) + full[len(prompt):] if same else []
         return {"input_ids": full, "labels": labels}
 
-    raw = load_dataset("json", data_files=sys.argv[1], split="train")
+    data_path = sys.argv[1]
+    fmt = "parquet" if data_path.endswith(".parquet") else "json"
+    raw = load_dataset(fmt, data_files=data_path, split="train")
+
     data = raw.map(encode, remove_columns=raw.column_names)
     data = data.filter(lambda x: 0 < len(x["labels"]) <= MAX_LEN)
     print(f"학습 샘플 {len(data)}/{len(raw)}")
@@ -61,8 +71,10 @@ def main():
     args = TrainingArguments(
         output_dir=OUT, per_device_train_batch_size=1, gradient_accumulation_steps=8,
         num_train_epochs=1, learning_rate=1e-4, fp16=True, gradient_checkpointing=True,
+        optim="paged_adamw_8bit",
         logging_steps=10, save_steps=50, save_total_limit=2,
         remove_unused_columns=False, report_to="none")
+
     trainer = Trainer(model=model, args=args, train_dataset=data, data_collator=collate)
     resume = os.path.isdir(OUT) and any(d.startswith("checkpoint-") for d in os.listdir(OUT))
     trainer.train(resume_from_checkpoint=resume or None)

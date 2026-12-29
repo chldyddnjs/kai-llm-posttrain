@@ -56,9 +56,19 @@ def main():
     bnb = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
                              bnb_4bit_use_double_quant=True,
                              bnb_4bit_compute_dtype=torch.float16)
+
     model = AutoModelForCausalLM.from_pretrained(
-        MODEL_ID, token=token, quantization_config=bnb, device_map={"": 0})
-    model = prepare_model_for_kbit_training(model)
+        MODEL_ID,
+        token=token,
+        quantization_config=bnb,
+        torch_dtype=torch.float16,
+        device_map={"": 0},
+    )
+    # 기존: model = prepare_model_for_kbit_training(model)  <-- 삭제!
+    model.config.use_cache = False
+    model.enable_input_require_grads()
+    model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+
     model.config.use_cache = False
     model = get_peft_model(model, LoraConfig(
         r=8, lora_alpha=16, lora_dropout=0.05, task_type="CAUSAL_LM",
